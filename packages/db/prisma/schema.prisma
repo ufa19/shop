@@ -1,0 +1,243 @@
+// Prisma schema for electronics e-commerce platform
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User model - registered customers and admins
+model User {
+  id         String   @id @default(uuid())
+  email      String   @unique
+  password   String   // hashed with bcrypt
+  name       String
+  role       UserRole @default(CUSTOMER)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  // Relations
+  carts       Cart[]
+  orders      Order[]
+  wishlists   Wishlist[]
+  compareLists CompareList[]
+  reviews     Review[]
+
+  @@map("users")
+}
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+}
+
+// Product model - with soft delete support
+model Product {
+  id           String   @id @default(uuid())
+  name         String
+  description  String   @db.Text
+  price        Decimal  @db.Decimal(10, 2)
+  stock_quantity Int
+  category_id  String
+  is_deleted   Boolean  @default(false) // soft delete flag
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+
+  // Relations
+  category      Category               @relation(fields: [category_id], references: [id])
+  images        ProductImage[]
+  specifications ProductSpecification[]
+  cartItems     CartItem[]
+  orderItems    OrderItem[]
+  wishlists     Wishlist[]
+  compareLists  CompareList[]
+  reviews       Review[]
+
+  @@index([category_id])
+  @@index([is_deleted])
+  @@map("products")
+}
+
+// Category model - flat structure for MVP
+model Category {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?  @db.Text
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  // Relations
+  products Product[]
+
+  @@map("categories")
+}
+
+// ProductImage model - multiple images per product
+model ProductImage {
+  id         String   @id @default(uuid())
+  product_id String
+  url        String
+  alt_text   String?
+  is_primary Boolean  @default(false)
+  created_at DateTime @default(now())
+
+  // Relations
+  product Product @relation(fields: [product_id], references: [id], onDelete: Cascade)
+
+  @@index([product_id])
+  @@map("product_images")
+}
+
+// ProductSpecification model - key-value specs
+model ProductSpecification {
+  id         String   @id @default(uuid())
+  product_id String
+  key        String   // e.g., "RAM", "Storage", "Screen Size"
+  value      String   // e.g., "16GB", "512GB SSD", "15.6 inches"
+  created_at DateTime @default(now())
+
+  // Relations
+  product Product @relation(fields: [product_id], references: [id], onDelete: Cascade)
+
+  @@index([product_id])
+  @@map("product_specifications")
+}
+
+// Cart model - supports both authenticated users and guests
+model Cart {
+  id         String   @id @default(uuid())
+  user_id    String?  // nullable for guest carts
+  session_id String?  // UUID for guest identification
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  // Relations
+  user  User?      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  items CartItem[]
+
+  @@index([user_id])
+  @@index([session_id])
+  @@map("carts")
+}
+
+// CartItem model - products in cart
+model CartItem {
+  id         String   @id @default(uuid())
+  cart_id    String
+  product_id String
+  quantity   Int
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  // Relations
+  cart    Cart    @relation(fields: [cart_id], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [product_id], references: [id])
+
+  @@unique([cart_id, product_id]) // One product per cart
+  @@index([cart_id])
+  @@index([product_id])
+  @@map("cart_items")
+}
+
+// Order model - supports both authenticated and guest orders
+model Order {
+  id               String      @id @default(uuid())
+  user_id          String?     // nullable for guest orders
+  status           OrderStatus @default(PENDING)
+  total_amount     Decimal     @db.Decimal(10, 2)
+  delivery_address String      @db.Text
+  created_at       DateTime    @default(now())
+  updated_at       DateTime    @updatedAt
+
+  // Relations
+  user  User?       @relation(fields: [user_id], references: [id])
+  items OrderItem[]
+
+  @@index([user_id])
+  @@index([status])
+  @@map("orders")
+}
+
+enum OrderStatus {
+  PENDING
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+// OrderItem model - snapshot of products at order time
+model OrderItem {
+  id             String   @id @default(uuid())
+  order_id       String
+  product_id     String
+  quantity       Int
+  price_at_order Decimal  @db.Decimal(10, 2) // price snapshot
+  created_at     DateTime @default(now())
+
+  // Relations
+  order   Order   @relation(fields: [order_id], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [product_id], references: [id])
+
+  @@index([order_id])
+  @@index([product_id])
+  @@map("order_items")
+}
+
+// Wishlist model - saved products
+model Wishlist {
+  id         String   @id @default(uuid())
+  user_id    String
+  product_id String
+  created_at DateTime @default(now())
+
+  // Relations
+  user    User    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [product_id], references: [id])
+
+  @@unique([user_id, product_id]) // One product per user wishlist
+  @@index([user_id])
+  @@index([product_id])
+  @@map("wishlists")
+}
+
+// CompareList model - product comparison
+model CompareList {
+  id         String   @id @default(uuid())
+  user_id    String
+  product_id String
+  created_at DateTime @default(now())
+
+  // Relations
+  user    User    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [product_id], references: [id])
+
+  @@unique([user_id, product_id]) // One product per user compare list
+  @@index([user_id])
+  @@index([product_id])
+  @@map("compare_lists")
+}
+
+// Review model - product reviews and ratings
+model Review {
+  id         String   @id @default(uuid())
+  user_id    String
+  product_id String
+  rating     Int      // 1-5 stars
+  comment    String?  @db.Text
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  // Relations
+  user    User    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [product_id], references: [id])
+
+  @@unique([user_id, product_id]) // One review per user per product
+  @@index([user_id])
+  @@index([product_id])
+  @@index([rating])
+  @@map("reviews")
+}
