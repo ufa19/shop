@@ -66,6 +66,21 @@ export async function compareRoutes(server: FastifyInstance) {
     const user = request.user as JWTPayload;
 
     try {
+      // Verify user exists
+      const userExists = await prisma.user.findUnique({
+        where: { id: user.userId },
+      });
+
+      if (!userExists) {
+        return reply.code(401).send({
+          success: false,
+          error: {
+            message: 'User not found. Please log in again',
+            statusCode: 401,
+          },
+        });
+      }
+
       // Verify product exists
       const product = await prisma.product.findFirst({
         where: { id: product_id, is_deleted: false },

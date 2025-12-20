@@ -19,7 +19,18 @@ export async function cartRoutes(server: FastifyInstance) {
   // GET /api/cart - Get user's cart
   server.get('/', { preHandler: optionalAuth }, async (request, reply) => {
     try {
-      const { userId, sessionId } = getUserIdOrSessionId(request, reply);
+      let { userId, sessionId } = getUserIdOrSessionId(request, reply);
+
+      // Verify user exists if userId is provided
+      if (userId) {
+        const userExists = await prisma.user.findUnique({
+          where: { id: userId },
+        });
+        if (!userExists) {
+          // User no longer exists, clear userId and use only sessionId
+          userId = undefined;
+        }
+      }
 
       // Find or create cart
       let cart = await prisma.cart.findFirst({
@@ -97,7 +108,18 @@ export async function cartRoutes(server: FastifyInstance) {
     const { product_id, quantity } = data;
 
     try {
-      const { userId, sessionId } = getUserIdOrSessionId(request, reply);
+      let { userId, sessionId } = getUserIdOrSessionId(request, reply);
+
+      // Verify user exists if userId is provided
+      if (userId) {
+        const userExists = await prisma.user.findUnique({
+          where: { id: userId },
+        });
+        if (!userExists) {
+          // User no longer exists, clear userId and use only sessionId
+          userId = undefined;
+        }
+      }
 
       // Verify product exists and has stock
       const product = await prisma.product.findFirst({
