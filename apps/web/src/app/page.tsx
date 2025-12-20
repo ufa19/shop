@@ -120,7 +120,7 @@ export default function HomePage() {
               </div>
               <h3 className="mb-2 text-lg font-semibold">Быстрая доставка</h3>
               <p className="text-sm text-muted-foreground">
-                Доставка по всей России от 1 дня
+                Доставка по всему Казахстану от 1 дня
               </p>
             </div>
 

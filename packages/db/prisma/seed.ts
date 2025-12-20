@@ -662,7 +662,7 @@ async function main() {
       },
       {
         user_id: customer.id,
-        product_id: samsungS24.id,
+        product_id: samsung.id,
       },
       {
         user_id: customer.id,

@@ -67,15 +67,15 @@ export function Footer() {
           <div>
             <h3 className="mb-4 text-lg font-semibold">Контакты</h3>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>Email: info@techshop.ru</li>
-              <li>Тел: +7 (800) 555-35-35</li>
-              <li>Адрес: г. Москва, ул. Примерная, 1</li>
+              <li>Email: info@techshop.kz</li>
+              <li>Тел: +7 (727) 356-35-35</li>
+              <li>Адрес: г. Алматы, пр. Достык, 117/6, Dostyk Plaza, 2 этаж</li>
             </ul>
           </div>
         </div>
 
         <div className="mt-8 border-t pt-8 text-center text-sm text-muted-foreground">
-          <p>&copy; 2024 TechShop. Все права защищены.</p>
+          <p>&copy; 2025 TechShop. Все права защищены.</p>
         </div>
       </div>
     </footer>
