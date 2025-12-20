@@ -405,6 +405,9 @@ export default function EditProductPage() {
                               muted
                               playsInline
                               preload="metadata"
+                              onError={(e) => {
+                                console.error('Video thumbnail load error:', image.url);
+                              }}
                             />
                             <div className="absolute inset-0 flex items-center justify-center">
                               <div className="bg-black/50 rounded-full p-2">
@@ -504,6 +507,11 @@ export default function EditProductPage() {
                             muted
                             loop
                             playsInline
+                            onError={(e) => {
+                              console.error('Video preview load error:', selectedMedia.url);
+                              const target = e.target as HTMLVideoElement;
+                              target.poster = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="600" height="400"%3E%3Crect fill="%23000" width="600" height="400"/%3E%3Ctext fill="%23f00" font-family="sans-serif" font-size="20" x="50%25" y="50%25" text-anchor="middle" dominant-baseline="middle"%3EОшибка загрузки видео%3C/text%3E%3C/svg%3E';
+                            }}
                           >
                             <source src={selectedMedia.url} type="video/webm" />
                             Ваш браузер не поддерживает видео

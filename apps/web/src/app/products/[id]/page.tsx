@@ -107,6 +107,9 @@ export default function ProductPage() {
                     muted
                     loop
                     playsInline
+                    onError={(e) => {
+                      console.error('Video load error:', currentMedia.url);
+                    }}
                   >
                     <source src={currentMedia.url} type="video/webm" />
                     Ваш браузер не поддерживает видео
