@@ -7,6 +7,7 @@ import { prisma } from '@shop/db';
 
 // Import routes
 import { productRoutes } from './routes/products';
+import { productImageRoutes } from './routes/product-images';
 import { categoryRoutes } from './routes/categories';
 import { authRoutes } from './routes/auth';
 import { cartRoutes } from './routes/cart';
@@ -25,7 +26,10 @@ export async function buildServer(): Promise<FastifyInstance> {
 
   // Register plugins
   await server.register(cors, {
-    origin: process.env.CORS_ORIGIN || 'http://localhost:3000',
+    origin: [
+      'http://localhost:3000',
+      'http://localhost:3002',
+    ],
     credentials: true,
   });
 
@@ -42,7 +46,7 @@ export async function buildServer(): Promise<FastifyInstance> {
 
   await server.register(multipart, {
     limits: {
-      fileSize: 5 * 1024 * 1024, // 5MB
+      fileSize: 10 * 1024 * 1024, // 10MB (для поддержки WebM видео)
     },
   });
 
@@ -54,6 +58,7 @@ export async function buildServer(): Promise<FastifyInstance> {
   // Register routes
   await server.register(authRoutes, { prefix: '/api/auth' });
   await server.register(productRoutes, { prefix: '/api/products' });
+  await server.register(productImageRoutes, { prefix: '/api/products' });
   await server.register(categoryRoutes, { prefix: '/api/categories' });
   await server.register(cartRoutes, { prefix: '/api/cart' });
   await server.register(orderRoutes, { prefix: '/api/orders' });

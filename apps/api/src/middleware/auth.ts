@@ -1,10 +1,11 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { JWTPayload } from '@shop/types';
 
-// Extend Fastify request type to include user
-declare module 'fastify' {
-  interface FastifyRequest {
-    user?: JWTPayload;
+// Extend @fastify/jwt module to type the user property
+declare module '@fastify/jwt' {
+  interface FastifyJWT {
+    payload: JWTPayload;
+    user: JWTPayload;
   }
 }
 
