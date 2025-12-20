@@ -136,6 +136,11 @@ export default function SearchPage() {
                           src={product.images[0].url}
                           alt={product.images[0].alt_text || product.name}
                           className="h-full w-full object-cover"
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            target.onerror = null;
+                            target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="200" height="200"%3E%3Crect fill="%23f0f0f0" width="200" height="200"/%3E%3Ctext fill="%23999" font-family="sans-serif" font-size="14" x="50%25" y="50%25" text-anchor="middle" dominant-baseline="middle"%3EНет изображения%3C/text%3E%3C/svg%3E';
+                          }}
                         />
                       ) : (
                         <div className="flex h-full items-center justify-center text-muted-foreground">
