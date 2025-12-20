@@ -616,6 +616,63 @@ async function main() {
 
   console.log('Created sample order');
 
+  // Create another order with different status
+  await prisma.order.create({
+    data: {
+      user_id: customer.id,
+      status: OrderStatus.PROCESSING,
+      total_amount: 899990,
+      delivery_address: 'г. Алматы, пр. Абая, д. 52, офис 301',
+      items: {
+        create: [
+          {
+            product_id: dellXPS.id,
+            quantity: 1,
+            price_at_order: 899990,
+          },
+        ],
+      },
+    },
+  });
+
+  console.log('Created second sample order');
+
+  // Create wishlist for customer
+  await prisma.wishlist.createMany({
+    data: [
+      {
+        user_id: customer.id,
+        product_id: macbook.id,
+      },
+      {
+        user_id: customer.id,
+        product_id: ipadPro.id,
+      },
+    ],
+  });
+
+  console.log('Created wishlist items');
+
+  // Create compare list for customer (comparing smartphones)
+  await prisma.compareList.createMany({
+    data: [
+      {
+        user_id: customer.id,
+        product_id: iphone.id,
+      },
+      {
+        user_id: customer.id,
+        product_id: samsungS24.id,
+      },
+      {
+        user_id: customer.id,
+        product_id: vivoX300.id,
+      },
+    ],
+  });
+
+  console.log('Created compare list items');
+
   console.log('Database seed completed!');
   console.log('Products created with KZT prices:');
   console.log('- MacBook Pro 16" M3 Pro: 749,990 ₸');
