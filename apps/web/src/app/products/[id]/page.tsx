@@ -33,10 +33,16 @@ export default function ProductPage() {
     onSuccess: () => {
       incrementCart();
       queryClient.invalidateQueries({ queryKey: ['cart'] });
-      toast.success('Товар добавлен в корзину!');
+      toast.success('Товар добавлен в корзину!', {
+        duration: 3000,
+        icon: '🛒',
+      });
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.error?.message || 'Ошибка добавления в корзину');
+      toast.error(error.response?.data?.error?.message || 'Ошибка добавления в корзину', {
+        duration: 4000,
+        icon: '❌',
+      });
     },
   });
 
@@ -44,10 +50,16 @@ export default function ProductPage() {
     mutationFn: () => wishlistApi.addToWishlist({ product_id: id }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['wishlist'] });
-      toast.success('Товар добавлен в избранное!');
+      toast.success('Товар добавлен в избранное!', {
+        duration: 3000,
+        icon: '❤️',
+      });
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.error?.message || 'Ошибка добавления в избранное');
+      toast.error(error.response?.data?.error?.message || 'Ошибка добавления в избранное', {
+        duration: 4000,
+        icon: '❌',
+      });
     },
   });
 
@@ -55,10 +67,16 @@ export default function ProductPage() {
     mutationFn: () => compareApi.addToCompare({ product_id: id }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['compare'] });
-      toast.success('Товар добавлен к сравнению!');
+      toast.success('Товар добавлен к сравнению!', {
+        duration: 3000,
+        icon: '⚖️',
+      });
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.error?.message || 'Ошибка добавления к сравнению');
+      toast.error(error.response?.data?.error?.message || 'Ошибка добавления к сравнению', {
+        duration: 4000,
+        icon: '❌',
+      });
     },
   });
 

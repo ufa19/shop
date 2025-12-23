@@ -16,6 +16,7 @@ import { reviewRoutes } from './routes/reviews';
 import { wishlistRoutes } from './routes/wishlist';
 import { compareRoutes } from './routes/compare';
 import { userRoutes } from './routes/users';
+import { adminStatsRoutes } from './routes/admin-stats';
 
 export async function buildServer(): Promise<FastifyInstance> {
   const server = Fastify({
@@ -66,6 +67,7 @@ export async function buildServer(): Promise<FastifyInstance> {
   await server.register(wishlistRoutes, { prefix: '/api/wishlist' });
   await server.register(compareRoutes, { prefix: '/api/compare' });
   await server.register(userRoutes, { prefix: '/api/users' });
+  await server.register(adminStatsRoutes, { prefix: '/api/admin' });
 
   // Graceful shutdown
   const listeners = ['SIGINT', 'SIGTERM'];

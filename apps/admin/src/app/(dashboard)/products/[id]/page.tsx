@@ -93,7 +93,10 @@ export default function EditProductPage() {
       });
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.error?.message || 'Ошибка обновления товара');
+      toast.error(error.response?.data?.error?.message || 'Ошибка обновления товара', {
+        duration: 4000,
+        icon: '❌',
+      });
     },
   });
 
@@ -112,13 +115,19 @@ export default function EditProductPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['product-images', id] });
       queryClient.invalidateQueries({ queryKey: ['product', id] });
-      toast.success('Изображение загружено!');
+      toast.success('Медиафайл успешно загружен!', {
+        duration: 3000,
+        icon: '📁',
+      });
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
       }
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.error?.message || 'Ошибка загрузки изображения');
+      toast.error(error.response?.data?.error?.message || 'Ошибка загрузки файла', {
+        duration: 4000,
+        icon: '❌',
+      });
     },
   });
 
@@ -129,10 +138,16 @@ export default function EditProductPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['product-images', id] });
       queryClient.invalidateQueries({ queryKey: ['product', id] });
-      toast.success('Изображение удалено!');
+      toast.success('Изображение успешно удалено!', {
+        duration: 3000,
+        icon: '✅',
+      });
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.error?.message || 'Ошибка удаления изображения');
+      toast.error(error.response?.data?.error?.message || 'Ошибка удаления изображения', {
+        duration: 4000,
+        icon: '❌',
+      });
     },
   });
 
@@ -143,10 +158,16 @@ export default function EditProductPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['product-images', id] });
       queryClient.invalidateQueries({ queryKey: ['product', id] });
-      toast.success('Основное изображение установлено!');
+      toast.success('Основное изображение установлено!', {
+        duration: 3000,
+        icon: '⭐',
+      });
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.error?.message || 'Ошибка установки основного изображения');
+      toast.error(error.response?.data?.error?.message || 'Ошибка установки основного изображения', {
+        duration: 4000,
+        icon: '❌',
+      });
     },
   });
 
@@ -168,13 +189,19 @@ export default function EditProductPage() {
       // Validate file type (images and webm video)
       const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'video/webm'];
       if (!allowedTypes.includes(file.type)) {
-        toast.error('Поддерживаются только изображения (JPEG, PNG, WebP) и видео WebM');
+        toast.error('Поддерживаются только изображения (JPEG, PNG, WebP) и видео WebM', {
+          duration: 4000,
+          icon: '⚠️',
+        });
         return;
       }
       // Validate file size (10MB for video, 5MB for images)
       const maxSize = file.type === 'video/webm' ? 10 * 1024 * 1024 : 5 * 1024 * 1024;
       if (file.size > maxSize) {
-        toast.error(`Размер файла не должен превышать ${file.type === 'video/webm' ? '10' : '5'}MB`);
+        toast.error(`Размер файла не должен превышать ${file.type === 'video/webm' ? '10' : '5'}MB`, {
+          duration: 4000,
+          icon: '⚠️',
+        });
         return;
       }
       uploadImageMutation.mutate(file);
@@ -183,27 +210,38 @@ export default function EditProductPage() {
 
   const handleDeleteImage = (imageId: string) => {
     toast((t) => (
-      <div className="flex flex-col gap-2">
-        <p>Удалить это изображение?</p>
-        <div className="flex gap-2">
+      <div className="flex flex-col gap-3">
+        <div className="flex items-start gap-3">
+          <div className="flex-shrink-0 text-2xl">⚠️</div>
+          <div>
+            <p className="font-semibold text-base">Удалить изображение?</p>
+            <p className="text-sm text-gray-600 mt-1">Это действие нельзя отменить</p>
+          </div>
+        </div>
+        <div className="flex gap-2 justify-end">
+          <button
+            onClick={() => toast.dismiss(t.id)}
+            className="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 transition-colors font-medium"
+          >
+            Отмена
+          </button>
           <button
             onClick={() => {
               deleteImageMutation.mutate(imageId);
               toast.dismiss(t.id);
             }}
-            className="px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700"
+            className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors font-medium"
           >
             Удалить
           </button>
-          <button
-            onClick={() => toast.dismiss(t.id)}
-            className="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300"
-          >
-            Отмена
-          </button>
         </div>
       </div>
-    ), { duration: Infinity });
+    ), {
+      duration: Infinity,
+      style: {
+        maxWidth: '400px',
+      }
+    });
   };
 
   if (isLoading) {
@@ -461,7 +499,10 @@ export default function EditProductPage() {
                         <Button
                           size="sm"
                           variant={image.is_primary ? 'secondary' : 'outline'}
-                          onClick={() => setPrimaryImageMutation.mutate(image.id)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setPrimaryImageMutation.mutate(image.id);
+                          }}
                           disabled={setPrimaryImageMutation.isPending || image.is_primary}
                           title={image.is_primary ? 'Основное' : 'Сделать основным'}
                         >
@@ -474,7 +515,10 @@ export default function EditProductPage() {
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() => handleDeleteImage(image.id)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteImage(image.id);
+                          }}
                           disabled={deleteImageMutation.isPending}
                           title="Удалить"
                           className="text-destructive hover:text-destructive"

@@ -24,7 +24,10 @@ export default function CheckoutPage() {
     mutationFn: ordersApi.createOrder,
     onSuccess: (order) => {
       queryClient.invalidateQueries({ queryKey: ['cart'] });
-      toast.success('Заказ успешно создан!');
+      toast.success('Заказ успешно создан!', {
+        duration: 3000,
+        icon: '✅',
+      });
       router.push(`/order-success?orderId=${order.id}`);
     },
     onError: (error: any) => {
@@ -32,10 +35,16 @@ export default function CheckoutPage() {
       if (errorData?.errors && errorData.errors.length > 0) {
         // Show specific validation errors
         errorData.errors.forEach((err: any) => {
-          toast.error(`${err.field}: ${err.message}`);
+          toast.error(`${err.field}: ${err.message}`, {
+            duration: 4000,
+            icon: '❌',
+          });
         });
       } else {
-        toast.error(errorData?.message || 'Ошибка при создании заказа');
+        toast.error(errorData?.message || 'Ошибка при создании заказа', {
+          duration: 4000,
+          icon: '❌',
+        });
       }
     },
   });
@@ -43,15 +52,24 @@ export default function CheckoutPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!deliveryAddress.trim()) {
-      toast.error('Пожалуйста, укажите адрес доставки');
+      toast.error('Пожалуйста, укажите адрес доставки', {
+        duration: 4000,
+        icon: '⚠️',
+      });
       return;
     }
     if (deliveryAddress.trim().length < 10) {
-      toast.error('Адрес доставки должен содержать минимум 10 символов');
+      toast.error('Адрес доставки должен содержать минимум 10 символов', {
+        duration: 4000,
+        icon: '⚠️',
+      });
       return;
     }
     if (!cart || !cart.cart || !cart.cart.items || cart.cart.items.length === 0) {
-      toast.error('Ваша корзина пуста');
+      toast.error('Ваша корзина пуста', {
+        duration: 4000,
+        icon: '🛒',
+      });
       return;
     }
     createOrderMutation.mutate({ delivery_address: deliveryAddress });

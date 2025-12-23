@@ -36,11 +36,17 @@ export default function NewProductPage() {
       });
     },
     onSuccess: () => {
-      toast.success('Товар создан успешно!');
+      toast.success('Товар успешно создан!', {
+        duration: 3000,
+        icon: '✅',
+      });
       router.push('/products');
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.error?.message || 'Ошибка создания товара');
+      toast.error(error.response?.data?.error?.message || 'Ошибка создания товара', {
+        duration: 4000,
+        icon: '❌',
+      });
     },
   });
 

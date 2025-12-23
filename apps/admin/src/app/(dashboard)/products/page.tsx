@@ -27,36 +27,54 @@ export default function ProductsPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-products'] });
-      toast.success('Товар удален');
+      toast.success('Товар успешно удален!', {
+        duration: 3000,
+        icon: '✅',
+      });
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.error?.message || 'Ошибка удаления');
+      toast.error(error.response?.data?.error?.message || 'Ошибка удаления товара', {
+        duration: 4000,
+        icon: '❌',
+      });
     },
   });
 
   const handleDelete = (id: string, name: string) => {
     toast((t) => (
-      <div className="flex flex-col gap-2">
-        <p>Удалить товар "{name}"?</p>
-        <div className="flex gap-2">
+      <div className="flex flex-col gap-3">
+        <div className="flex items-start gap-3">
+          <div className="flex-shrink-0 text-2xl">⚠️</div>
+          <div>
+            <p className="font-semibold text-base">Удалить товар?</p>
+            <p className="text-sm text-gray-600 mt-1">"{name}"</p>
+            <p className="text-xs text-gray-500 mt-1">Это действие нельзя отменить</p>
+          </div>
+        </div>
+        <div className="flex gap-2 justify-end">
+          <button
+            onClick={() => toast.dismiss(t.id)}
+            className="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 transition-colors font-medium"
+          >
+            Отмена
+          </button>
           <button
             onClick={() => {
               deleteMutation.mutate(id);
               toast.dismiss(t.id);
             }}
-            className="px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700"
+            className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors font-medium"
           >
             Удалить
           </button>
-          <button
-            onClick={() => toast.dismiss(t.id)}
-            className="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300"
-          >
-            Отмена
-          </button>
         </div>
       </div>
-    ), { duration: Infinity });
+    ), {
+      duration: Infinity,
+      style: {
+        maxWidth: '400px',
+      }
+    });
   };
 
   if (isLoading) {

@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist, createJSONStorage } from 'zustand/middleware';
 
 interface AdminUser {
   id: string;
@@ -11,8 +11,10 @@ interface AdminUser {
 interface AuthState {
   user: AdminUser | null;
   token: string | null;
+  isHydrated: boolean;
   setAuth: (user: AdminUser, token: string) => void;
   clearAuth: () => void;
+  setHydrated: () => void;
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -20,6 +22,7 @@ export const useAuthStore = create<AuthState>()(
     (set) => ({
       user: null,
       token: null,
+      isHydrated: false,
       setAuth: (user, token) => {
         localStorage.setItem('admin_token', token);
         set({ user, token });
@@ -28,9 +31,14 @@ export const useAuthStore = create<AuthState>()(
         localStorage.removeItem('admin_token');
         set({ user: null, token: null });
       },
+      setHydrated: () => set({ isHydrated: true }),
     }),
     {
       name: 'admin-auth-storage',
+      storage: createJSONStorage(() => localStorage),
+      onRehydrateStorage: () => (state) => {
+        state?.setHydrated();
+      },
     }
   )
 );

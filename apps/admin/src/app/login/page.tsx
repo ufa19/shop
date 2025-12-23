@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { apiClient } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input } from '@shop/ui';
+import toast from 'react-hot-toast';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -20,14 +21,24 @@ export default function LoginPage() {
     },
     onSuccess: (data) => {
       if (data.user.role !== 'ADMIN') {
-        alert('Доступ запрещен. Требуются права администратора.');
+        toast.error('Доступ запрещен. Требуются права администратора.', {
+          duration: 4000,
+          icon: '🚫',
+        });
         return;
       }
       setAuth(data.user, data.token);
+      toast.success('Успешный вход!', {
+        duration: 2000,
+        icon: '✅',
+      });
       router.push('/');
     },
     onError: (error: any) => {
-      alert(error.response?.data?.error?.message || 'Ошибка входа');
+      toast.error(error.response?.data?.error?.message || 'Ошибка входа', {
+        duration: 4000,
+        icon: '❌',
+      });
     },
   });
 

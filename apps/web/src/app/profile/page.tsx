@@ -50,10 +50,16 @@ export default function ProfilePage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['profile'] });
-      toast.success('Профиль обновлен');
+      toast.success('Профиль успешно обновлен!', {
+        duration: 3000,
+        icon: '✅',
+      });
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.error?.message || 'Ошибка обновления профиля');
+      toast.error(error.response?.data?.error?.message || 'Ошибка обновления профиля', {
+        duration: 4000,
+        icon: '❌',
+      });
     },
   });
 
@@ -65,7 +71,10 @@ export default function ProfilePage() {
   const handleLogout = () => {
     clearAuth();
     router.push('/');
-    toast.success('Вы вышли из системы');
+    toast.success('Вы вышли из системы', {
+      duration: 3000,
+      icon: '👋',
+    });
   };
 
   if (!token) {

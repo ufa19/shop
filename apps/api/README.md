@@ -231,6 +231,36 @@ Query параметры:
 #### DELETE /api/compare
 Очистить список сравнения
 
+### Product Images
+
+#### POST /api/product-images (Admin only)
+Загрузить изображение или видео для товара
+
+Поддерживаемые форматы:
+- Изображения: JPEG, PNG, WebP (макс. 5MB)
+- Видео: WebM, MP4 (макс. 50MB)
+
+Multipart form data:
+- `file` - файл изображения/видео
+- `product_id` - UUID товара
+- `alt_text` - альтернативный текст (опционально)
+- `is_primary` - основное изображение (boolean)
+
+#### DELETE /api/product-images/:id (Admin only)
+Удалить изображение товара
+
+### Admin Statistics
+
+#### GET /api/admin/stats (Admin only)
+Получить статистику для Dashboard
+
+Возвращает:
+- `overview` - общая статистика (заказы, выручка, пользователи, товары)
+- `ordersByStatus` - распределение заказов по статусам
+- `salesByDay` - продажи за последние 30 дней (дата, выручка, количество заказов)
+- `topProducts` - топ-10 товаров по количеству продаж
+- `recentOrders` - последние 10 заказов с деталями
+
 ### Users
 
 #### GET /api/users/me (требует аутентификации)

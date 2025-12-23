@@ -11,13 +11,26 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const router = useRouter();
-  const { user } = useAuthStore();
+  const { user, isHydrated } = useAuthStore();
 
   useEffect(() => {
-    if (!user) {
+    // Wait for store to hydrate before checking auth
+    if (isHydrated && !user) {
       router.push('/login');
     }
-  }, [user, router]);
+  }, [user, isHydrated, router]);
+
+  // Show loading while hydrating
+  if (!isHydrated) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <div className="text-center">
+          <div className="mb-4 h-12 w-12 animate-spin rounded-full border-4 border-primary border-t-transparent mx-auto"></div>
+          <p className="text-muted-foreground">Загрузка...</p>
+        </div>
+      </div>
+    );
+  }
 
   if (!user) {
     return null;

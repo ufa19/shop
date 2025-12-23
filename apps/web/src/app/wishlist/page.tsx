@@ -32,6 +32,16 @@ export default function WishlistPage() {
     mutationFn: wishlistApi.removeFromWishlist,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['wishlist'] });
+      toast.success('Товар удален из избранного', {
+        duration: 3000,
+        icon: '🗑️',
+      });
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.error?.message || 'Ошибка удаления из избранного', {
+        duration: 4000,
+        icon: '❌',
+      });
     },
   });
 
@@ -40,10 +50,16 @@ export default function WishlistPage() {
       cartApi.addItem({ product_id: productId, quantity: 1 }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['cart'] });
-      toast.success('Товар добавлен в корзину!');
+      toast.success('Товар добавлен в корзину!', {
+        duration: 3000,
+        icon: '🛒',
+      });
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.error?.message || 'Ошибка при добавлении в корзину');
+      toast.error(error.response?.data?.error?.message || 'Ошибка добавления в корзину', {
+        duration: 4000,
+        icon: '❌',
+      });
     },
   });
 

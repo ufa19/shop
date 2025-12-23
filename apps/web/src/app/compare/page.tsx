@@ -32,6 +32,16 @@ export default function ComparePage() {
     mutationFn: compareApi.removeFromCompare,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['compare'] });
+      toast.success('Товар удален из сравнения', {
+        duration: 3000,
+        icon: '🗑️',
+      });
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.error?.message || 'Ошибка удаления из сравнения', {
+        duration: 4000,
+        icon: '❌',
+      });
     },
   });
 
@@ -40,10 +50,16 @@ export default function ComparePage() {
       cartApi.addItem({ product_id: productId, quantity: 1 }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['cart'] });
-      toast.success('Товар добавлен в корзину!');
+      toast.success('Товар добавлен в корзину!', {
+        duration: 3000,
+        icon: '🛒',
+      });
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.error?.message || 'Ошибка при добавлении в корзину');
+      toast.error(error.response?.data?.error?.message || 'Ошибка добавления в корзину', {
+        duration: 4000,
+        icon: '❌',
+      });
     },
   });
 

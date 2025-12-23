@@ -42,10 +42,16 @@ export default function OrdersPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-orders'] });
-      toast.success('Статус заказа обновлен');
+      toast.success('Статус заказа успешно обновлен!', {
+        duration: 3000,
+        icon: '✅',
+      });
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.error?.message || 'Ошибка обновления статуса');
+      toast.error(error.response?.data?.error?.message || 'Ошибка обновления статуса', {
+        duration: 4000,
+        icon: '❌',
+      });
     },
   });
 
